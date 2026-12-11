@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple personal income and expense tracker.">
+  <title>My Money Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="My Money Tracker home">
+      <span class="brand-mark" aria-hidden="true">₹</span>
+      <span>Money<span class="brand-accent">Mate</span></span>
+    </a>
+    <div class="top-actions">
+      <span class="today-label" id="todayLabel"></span>
+      <button class="icon-button" id="themeToggle" type="button" aria-label="Switch colour theme" title="Toggle dark mode">☾</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="welcome-row" aria-labelledby="pageTitle">
+      <div>
+        <p class="eyebrow">PERSONAL FINANCE DASHBOARD</p>
+        <h1 id="pageTitle">Your money, clearly managed.</h1>
+        <p class="subtitle">Track what comes in, what goes out, and what stays with you.</p>
+      </div>
+      <button class="primary-button" id="jumpToForm" type="button">＋ Add transaction</button>
+    </section>
+
+    <section class="summary-grid" aria-label="Financial summary">
+      <article class="summary-card balance-card">
+        <div class="card-heading"><span class="card-icon">₹</span><span>Total balance</span></div>
+        <p class="summary-value" id="balanceValue" aria-live="polite">₹0.00</p>
+        <p class="card-note">Income minus expenses</p>
+      </article>
+      <article class="summary-card income-card">
+        <div class="card-heading"><span class="card-icon">↗</span><span>Total income</span></div>
+        <p class="summary-value" id="incomeValue" aria-live="polite">₹0.00</p>
+        <p class="card-note">Money received</p>
+      </article>
+      <article class="summary-card expense-card">
+        <div class="card-heading"><span class="card-icon">↘</span><span>Total expenses</span></div>
+        <p class="summary-value" id="expenseValue" aria-live="polite">₹0.00</p>
+        <p class="card-note">Money spent</p>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <section class="panel form-panel" aria-labelledby="formTitle" id="formSection">
+        <div class="section-heading">
+          <div><p class="eyebrow">RECORD MONEY</p><h2 id="formTitle">Add transaction</h2></div>
+          <span class="heading-symbol" aria-hidden="true">＋</span>
+        </div>
+        <form id="transactionForm" novalidate>
+          <div class="field">
+            <label for="description">Description</label>
+            <input id="description" name="description" type="text" placeholder="e.g. Monthly allowance" maxlength="60" required>
+            <small class="error" id="descriptionError"></small>
+          </div>
+          <div class="field">
+            <label for="amount">Amount (₹)</label>
+            <input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 1500" required>
+            <small class="error" id="amountError"></small>
+          </div>
+          <div class="field two-columns">
+            <div>
+              <label for="type">Transaction type</label>
+              <select id="type" name="type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div>
+              <label for="category">Category</label>
+              <select id="category" name="category" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Education">Education</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Health">Health</option>
+                <option value="Salary">Salary</option>
+                <option value="Allowance">Allowance</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" required>
+            <small class="error" id="dateError"></small>
+          </div>
+          <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <button class="primary-button full-button" id="submitButton" type="submit">Add transaction</button>
+            <button class="secondary-button hidden" id="cancelEdit" type="button">Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel transactions-panel" aria-labelledby="transactionsTitle">
+        <div class="section-heading transaction-heading">
+          <div><p class="eyebrow">YOUR ACTIVITY</p><h2 id="transactionsTitle">Transactions</h2></div>
+          <span class="count-pill" id="transactionCount">0 entries</span>
+        </div>
+        <div class="toolbar">
+          <label class="search-box" for="searchInput"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search transactions" aria-label="Search transactions"></label>
+          <label class="filter-label" for="filterType">Filter</label>
+          <select id="filterType" aria-label="Filter transactions">
+            <option value="all">All types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div class="transaction-list" id="transactionList" aria-live="polite">
+          <div class="empty-state"><span class="empty-icon">▤</span><h3>No transactions yet</h3><p>Add your first income or expense to see it here.</p></div>
+        </div>
+        <div class="list-footer">
+          <button class="text-button" id="exportButton" type="button">↓ Export CSV</button>
+          <button class="text-button danger-text" id="clearButton" type="button">Clear all</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel insights-panel" aria-labelledby="insightsTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">SPENDING BREAKDOWN</p><h2 id="insightsTitle">Category overview</h2></div>
+        <span class="heading-symbol" aria-hidden="true">◔</span>
+      </div>
+      <div id="categorySummary" class="category-summary">
+        <p class="muted">Your expense categories will appear here after you add transactions.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Made with care using HTML, CSS and JavaScript.</p>
+    <p>Your transactions are saved in this browser on this device.</p>
+  </footer>
+</body>
+</html>
